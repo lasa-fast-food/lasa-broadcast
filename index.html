@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LASA Broadcast Builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --red: #E24B4A;
+    --red-light: #FCEBEB;
+    --red-dark: #A32D2D;
+    --green: #1D9E75;
+    --green-light: #EAF3DE;
+    --green-dark: #3B6D11;
+    --bg: #F8F6F1;
+    --surface: #FFFFFF;
+    --surface2: #F2EFE9;
+    --border: rgba(0,0,0,0.1);
+    --border-strong: rgba(0,0,0,0.18);
+    --text: #1A1917;
+    --text-muted: #6B6860;
+    --text-faint: #A09D97;
+    --radius: 10px;
+    --radius-lg: 14px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111110;
+      --surface: #1C1C1A;
+      --surface2: #242422;
+      --border: rgba(255,255,255,0.1);
+      --border-strong: rgba(255,255,255,0.18);
+      --text: #F0EDE8;
+      --text-muted: #9E9B95;
+      --text-faint: #666360;
+      --red-light: #2A1515;
+      --green-light: #0E1F16;
+    }
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    padding: 0 0 60px;
+  }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .logo {
+    width: 38px; height: 38px;
+    background: var(--red);
+    border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .logo span {
+    color: #fff;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 11px;
+    letter-spacing: -0.3px;
+  }
+  .header-text h1 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 16px;
+    color: var(--text);
+    line-height: 1.1;
+  }
+  .header-text p {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 1px;
+  }
+
+  main {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 20px 16px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px;
+    margin-bottom: 14px;
+  }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field.full { grid-column: 1 / -1; }
+  label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  input {
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    -webkit-appearance: none;
+  }
+  input:focus {
+    border-color: var(--red);
+    box-shadow: 0 0 0 3px rgba(226,75,74,0.12);
+  }
+  input::placeholder { color: var(--text-faint); }
+
+  .tone-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tone-btn {
+    padding: 9px 6px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    background: var(--bg);
+    color: var(--text-muted);
+    transition: all 0.15s;
+    text-align: center;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tone-btn.active {
+    background: var(--red);
+    border-color: var(--red);
+    color: #fff;
+  }
+
+  .generate-btn {
+    width: 100%;
+    padding: 14px;
+    background: var(--red);
+    border: none;
+    border-radius: var(--radius-lg);
+    color: #fff;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    cursor: pointer;
+    letter-spacing: 0.2px;
+    transition: opacity 0.15s, transform 0.1s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .generate-btn:hover { opacity: 0.88; }
+  .generate-btn:active { transform: scale(0.98); }
+  .generate-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .output-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    margin-top: 14px;
+    overflow: hidden;
+    display: none;
+  }
+  .output-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+  }
+  .output-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .live-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+  }
+  .copy-btn {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    background: var(--surface);
+    cursor: pointer;
+    font-size: 12px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    font-weight: 500;
+    transition: all 0.15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .copy-btn:hover { border-color: var(--green); color: var(--green); }
+  .copy-btn.copied {
+    background: var(--green-light);
+    border-color: var(--green-dark);
+    color: var(--green-dark);
+  }
+  .output-msg {
+    padding: 16px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text);
+    white-space: pre-wrap;
+    min-height: 90px;
+  }
+  .output-msg.loading {
+    color: var(--text-muted);
+    font-style: italic;
+  }
+
+  .urgency-section { padding: 0 16px 14px; }
+  .urgency-bar {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .urgency-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: var(--red);
+    transition: width 0.6s ease;
+    width: 0%;
+  }
+  .urgency-meta {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 5px;
+  }
+  .urgency-meta span { font-size: 10px; color: var(--text-faint); }
+  .urgency-meta strong { font-size: 10px; color: var(--red); font-weight: 600; }
+
+  .stats-row {
+    display: none;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 8px;
+    text-align: center;
+  }
+  .stat-val {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    color: var(--red);
+  }
+  .stat-lbl {
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-top: 1px;
+  }
+
+  .tip {
+    background: var(--red-light);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    font-size: 12px;
+    color: var(--red-dark);
+    line-height: 1.5;
+    margin-top: 12px;
+    display: none;
+  }
+
+  footer {
+    text-align: center;
+    margin-top: 32px;
+    font-size: 11px;
+    color: var(--text-faint);
+  }
+  footer strong { color: var(--text-muted); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><span>LASA</span></div>
+  <div class="header-text">
+    <h1>Broadcast Builder</h1>
+    <p>Loss-framed WhatsApp copy · one tap to send</p>
+  </div>
+</header>
+
+<main>
+  <div class="card">
+    <div class="card-title">📋 Product Details</div>
+    <div class="form-grid">
+      <div class="field">
+        <label for="product">Product / Item</label>
+        <input id="product" type="text" placeholder="e.g. 3-Course Lunch Pack" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="stock">Stock Left</label>
+        <input id="stock" type="number" min="1" placeholder="e.g. 12" />
+      </div>
+      <div class="field">
+        <label for="deadline">Deadline</label>
+        <input id="deadline" type="text" placeholder="e.g. Today 1pm" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="price">Price (R)</label>
+        <input id="price" type="number" min="1" placeholder="e.g. 65" />
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📣 Tone</div>
+    <div class="tone-grid">
+      <button class="tone-btn active" data-tone="urgent">🔥 Urgent</button>
+      <button class="tone-btn" data-tone="warm">💛 Warm & Friendly</button>
+      <button class="tone-btn" data-tone="exclusive">👑 Exclusive</button>
+      <button class="tone-btn" data-tone="community">🤝 Community</button>
+    </div>
+  </div>
+
+  <button class="generate-btn" id="generateBtn" onclick="generateBroadcast()">
+    ⚡ Generate Broadcast Message
+  </button>
+
+  <div class="output-card" id="outputCard">
+    <div class="output-header">
+      <span class="output-label"><span class="live-dot"></span> WhatsApp Broadcast</span>
+      <button class="copy-btn" id="copyBtn" onclick="copyMessage()">📋 Copy</button>
+    </div>
+    <div class="output-msg" id="outputMsg"></div>
+    <div class="urgency-section">
+      <div class="urgency-bar"><div class="urgency-fill" id="urgencyFill"></div></div>
+      <div class="urgency-meta">
+        <span>Urgency score</span>
+        <strong id="urgencyScore">–</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats-row" id="statsRow">
+    <div class="stat-card"><div class="stat-val" id="statChars">–</div><div class="stat-lbl">characters</div></div>
+    <div class="stat-card"><div class="stat-val" id="statWords">–</div><div class="stat-lbl">words</div></div>
+    <div class="stat-card"><div class="stat-val" id="statEmojis">–</div><div class="stat-lbl">power emojis</div></div>
+  </div>
+
+  <div class="tip" id="tipBox"></div>
+
+  <footer>
+    <strong>LASA Fast Food & Serving Enterprise</strong><br>
+    Postdene · Postmasburg · Powered by AI
+  </footer>
+</main>
+
+<script>
+  const ANTHROPIC_API_KEY = 'YOUR_API_KEY_HERE';
+  let selectedTone = 'urgent';
+  let lastMessage = '';
+
+  document.querySelectorAll('.tone-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tone-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedTone = btn.dataset.tone;
+    });
+  });
+
+  function buildPrompt(product, stock, deadline, price, tone) {
+    const toneGuide = {
+      urgent: "Use urgent, high-pressure language. Emphasize scarcity and fear of missing out. Keep it punchy and direct.",
+      warm: "Use warm, friendly language like a trusted community member. Still create urgency but with genuine care.",
+      exclusive: "Use premium, exclusive language. Make the customer feel privileged and special to know about this offer.",
+      community: "Use community-focused language. Appeal to shared belonging and local Postmasburg pride. Mention LASA's role."
+    };
+    return `You are a WhatsApp broadcast copywriter for LASA Fast Food & Catering in Postmasburg, South Africa. Write a short broadcast message using loss aversion and scarcity psychology.
+
+Details:
+- Product: ${product}
+- Stock remaining: ${stock} units
+- Order deadline: ${deadline}
+- Price: R${price}
+- Tone: ${toneGuide[tone]}
+
+Rules:
+1. Start with a strong attention-grabbing first line (use *bold* WhatsApp formatting where fitting)
+2. State exactly how many are left — scarcity is key
+3. Include a clear deadline — fear of missing out
+4. End with a direct CTA: "Reply YES to reserve yours 👇"
+5. Use 2-4 WhatsApp-friendly emojis max
+6. Keep it under 160 words
+7. Sign off as LASA 🍽️
+8. Make the customer feel they will LOSE something if they don't act NOW
+
+Output ONLY the WhatsApp message text, nothing else.`;
+  }
+
+  async function generateBroadcast() {
+    const product = document.getElementById('product').value.trim();
+    const stock = document.getElementById('stock').value.trim();
+    const deadline = document.getElementById('deadline').value.trim();
+    const price = document.getElementById('price').value.trim();
+
+    if (!product || !stock || !deadline || !price) {
+      alert('Please fill in all 4 fields first!');
+      return;
+    }
+
+    const btn = document.getElementById('generateBtn');
+    const outputCard = document.getElementById('outputCard');
+    const outputMsg = document.getElementById('outputMsg');
+    const statsRow = document.getElementById('statsRow');
+    const tipBox = document.getElementById('tipBox');
+
+    btn.disabled = true;
+    btn.textContent = '⏳ Generating...';
+    outputCard.style.display = 'block';
+    statsRow.style.display = 'none';
+    tipBox.style.display = 'none';
+    outputMsg.className = 'output-msg loading';
+    outputMsg.textContent = 'Crafting your broadcast message...';
+    document.getElementById('urgencyFill').style.width = '0%';
+    document.getElementById('urgencyScore').textContent = '–';
+
+    try {
+      const response = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-api-key": ANTHROPIC_API_KEY,
+          "anthropic-version": "2023-06-01",
+          "anthropic-dangerous-direct-browser-access": "true"
+        },
+        body: JSON.stringify({
+          model: "claude-sonnet-4-20250514",
+          max_tokens: 400,
+          messages: [{ role: "user", content: buildPrompt(product, stock, deadline, price, selectedTone) }]
+        })
+      });
+
+      const data = await response.json();
+      const msg = data.content.map(i => i.text || '').join('').trim();
+      lastMessage = msg;
+
+      outputMsg.className = 'output-msg';
+      outputMsg.textContent = msg;
+
+      const chars = msg.length;
+      const words = msg.split(/\s+/).filter(Boolean).length;
+      const urgencyWords = ['only','left','last','hurry','urgent','miss','gone','now','today','deadline','limited','final','ends','reserve','quick','fast','closing','tonight','morning'];
+      const urgencyCount = urgencyWords.filter(w => msg.toLowerCase().includes(w)).length;
+      const emojiCount = (msg.match(/[\u{1F000}-\u{1FFFF}]|\u26\w\w|\u27\w\w/gu) || []).length;
+      const stockNum = parseInt(stock);
+      const stockBonus = stockNum <= 5 ? 25 : stockNum <= 10 ? 15 : stockNum <= 20 ? 8 : 0;
+      const urgencyScore = Math.min(100, Math.round((urgencyCount / urgencyWords.length) * 65 + (emojiCount * 4) + stockBonus));
+
+      document.getElementById('statChars').textContent = chars;
+      document.getElementById('statWords').textContent = words;
+      document.getElementById('statEmojis').textContent = emojiCount;
+      document.getElementById('urgencyFill').style.width = urgencyScore + '%';
+      document.getElementById('urgencyScore').textContent = urgencyScore + '/100';
+      statsRow.style.display = 'grid';
+
+      if (urgencyScore >= 70) {
+        tipBox.textContent = '🔥 High urgency! This message is primed to convert. Send it now.';
+      } else if (urgencyScore >= 45) {
+        tipBox.textContent = '⚡ Good message. Try reducing stock count or choosing "Urgent" tone for more pressure.';
+      } else {
+        tipBox.textContent = '💡 Try lowering the stock number or using a tighter deadline to boost urgency.';
+      }
+      tipBox.style.display = 'block';
+
+    } catch (e) {
+      outputMsg.className = 'output-msg';
+      outputMsg.textContent = '⚠️ Something went wrong. Check your API key in the code and try again.';
+    }
+
+    btn.disabled = false;
+    btn.textContent = '⚡ Generate Broadcast Message';
+  }
+
+  async function copyMessage() {
+    if (!lastMessage) return;
+    const btn = document.getElementById('copyBtn');
+    try {
+      await navigator.clipboard.writeText(lastMessage);
+      btn.classList.add('copied');
+      btn.textContent = '✅ Copied!';
+      setTimeout(() => {
+        btn.classList.remove('copied');
+        btn.textContent = '📋 Copy';
+      }, 2500);
+    } catch (e) {
+      btn.textContent = 'Select & copy manually';
+    }
+  }
+</script>
+</body>
+</html>
